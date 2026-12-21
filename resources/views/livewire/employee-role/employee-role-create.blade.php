@@ -15,14 +15,18 @@
 
     <form class="form shift-content">
         <fieldset class="fieldset">
-            <legend class="legend">{{ __('employee-roles.new') }}</legend>
+            <legend class="legend">
+                {{ __('employee-roles.new') }}
+            </legend>
 
             <div class="form-row-2">
                 <x-forms.combobox
                     :options="$this->healthcareServices"
                     bind="form.healthcareServiceId"
                     bindValue="uuid"
-                    bindParam="label"
+                    bindParam="title"
+                    search-param="label"
+                    show-details
                     :isRequired="true"
                     :label="__('employee-roles.healthcareServiceId')"
                 />
@@ -31,7 +35,9 @@
                     :options="$this->employees"
                     bind="form.employeeId"
                     bindValue="uuid"
-                    bindParam="label"
+                    bindParam="title"
+                    search-param="label"
+                    show-details
                     :isRequired="true"
                     :label="__('employee-roles.employeeId')"
                 />
@@ -42,7 +48,9 @@
             <a href="{{ route('employee-role.index', legalEntity()) }}" wire:navigate class="button-minor">
                 {{ __('forms.cancel') }}
             </a>
-            <button wire:click.prevent="create" type="submit" class="button-primary">{{ __('forms.create') }}</button>
+            <button wire:click.prevent="create" type="submit" class="button-primary">
+                {{ __('forms.create') }}
+            </button>
         </div>
     </form>
 

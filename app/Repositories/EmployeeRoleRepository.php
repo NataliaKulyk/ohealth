@@ -7,14 +7,30 @@ namespace App\Repositories;
 use App\Classes\eHealth\Api\Responses\Collections\EmployeeRoleDetails;
 use App\Classes\eHealth\Api\Responses\Collections\EmployeeRoleGetMany;
 use App\Dto\EmployeeRole\Model as EmployeeRoleData;
+use App\Enums\User\Role;
 use App\Models\Employee\Employee;
 use App\Models\EmployeeRole;
 use App\Models\HealthcareService;
+use App\Models\LegalEntity;
+use Illuminate\Support\Collection;
 use RuntimeException;
 use Throwable;
 
 class EmployeeRoleRepository
 {
+    public function employeesForFilter(LegalEntity $legalEntity): Collection
+    {
+        return $legalEntity->employees()
+            ->whereIn('employee_type', [Role::DOCTOR, Role::SPECIALIST, Role::ASSISTANT, Role::LABORANT])
+            ->whereNotNull('uuid')
+            ->with([
+                'party:id,first_name,last_name,second_name',
+                'division:id,name',
+                'specialities:specialityable_id,specialityable_type,speciality,speciality_officio',
+            ])
+            ->get(['id', 'uuid', 'party_id', 'division_id', 'position', 'employee_type']);
+    }
+
     /**
      * Store an employee role created in eHealth, linking it to its employee and healthcare service by uuid.
      *

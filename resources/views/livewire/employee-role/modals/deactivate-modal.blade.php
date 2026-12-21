@@ -6,9 +6,11 @@
             @keydown.escape.prevent.stop="employeeRoleId = 0"
             role="dialog"
             aria-modal="true"
+            aria-labelledby="deactivate-role-title"
+            aria-describedby="deactivate-role-warning"
             class="fixed inset-0 z-50 overflow-y-auto"
         >
-            <div x-show="employeeRoleId" x-transition.opacity class="fixed inset-0 bg-black/30"></div>
+            <div x-show="employeeRoleId" x-transition.opacity class="fixed inset-0 bg-gray-900/70"></div>
             <div
                 x-show="employeeRoleId"
                 x-transition
@@ -18,20 +20,27 @@
                 <div
                     @click.stop
                     x-trap.noscroll.inert="employeeRoleId"
-                    class="relative w-full max-w-lg overflow-hidden rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-xl dark:border-gray-700 dark:bg-gray-800"
+                    class="w-full max-w-5xl bg-white p-6 text-left wrap-break-word shadow-xl sm:p-14 sm:pb-20 dark:bg-gray-800"
                 >
-                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">
+                    <h2 id="deactivate-role-title" class="text-xl font-semibold text-gray-900 sm:text-2xl dark:text-white">
                         <span x-text="employeeRoleLabel"></span> - {{ __('employee-roles.deactivate') }}
                     </h2>
 
                     <div
+                        id="deactivate-role-warning"
                         role="alert"
-                        class="mt-4 rounded-lg bg-gray-50 p-4 text-left text-sm text-gray-700 dark:bg-gray-700 dark:text-gray-300"
+                        class="mt-8 rounded-lg bg-red-100 p-4 text-sm text-red-700 dark:bg-red-900/40 dark:text-red-300"
                     >
-                        {{ __('employee-roles.deactivate_warning') }}
+                        <p class="flex items-center gap-2 text-base font-semibold">
+                            @icon('alert-circle', 'size-5')
+                            {{ __('employee-roles.attention') }}
+                        </p>
+                        <p class="mt-2">
+                            {{ __('employee-roles.deactivate_warning') }}
+                        </p>
                     </div>
 
-                    <div class="mt-6 flex justify-center gap-4">
+                    <div class="mt-8 flex flex-wrap gap-4 sm:mt-12 sm:gap-8">
                         <button type="button" @click="employeeRoleId = 0" class="button-minor">
                             {{ __('forms.cancel') }}
                         </button>
@@ -39,7 +48,7 @@
                             type="button"
                             @click="$wire.deactivate(employeeRoleId)"
                             wire:loading.attr="disabled"
-                            class="inline-flex cursor-pointer justify-center rounded-lg border border-transparent bg-red-600 px-4 py-2 text-base font-medium text-white shadow-sm hover:bg-red-700 focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:outline-none"
+                            class="button-danger"
                         >
                             {{ __('forms.deactivate') }}
                         </button>

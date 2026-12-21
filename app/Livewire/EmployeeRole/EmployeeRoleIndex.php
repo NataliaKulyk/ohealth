@@ -10,7 +10,6 @@ use App\Classes\eHealth\EHealth;
 use App\Dto\EmployeeRole\Model as EmployeeRoleData;
 use App\Enums\EmployeeRole\Status;
 use App\Enums\JobStatus;
-use App\Enums\User\Role;
 use App\Exceptions\EHealth\EHealthConnectionException;
 use App\Exceptions\EHealth\EHealthException;
 use App\Jobs\EmployeeRoleSync;
@@ -175,23 +174,21 @@ class EmployeeRoleIndex extends EmployeeRoleComponent
     #[Computed]
     public function employees(): array
     {
-        return Employee::whereLegalEntityId(legalEntity()->id)
-            ->whereIn('employee_type', [Role::DOCTOR, Role::SPECIALIST, Role::ASSISTANT, Role::LABORANT])
-            ->whereNotNull('uuid')
-            ->with([
-                'party:id,first_name,last_name,second_name',
-                'specialities:specialityable_id,specialityable_type,speciality,speciality_officio',
-            ])
-            ->get(['id', 'uuid', 'party_id'])
+        return Repository::employeeRole()->employeesForFilter(legalEntity())
             ->map(function (Employee $employee): array {
+                $party = $employee->party;
+                $initials = ($party?->firstName ? mb_substr($party->firstName, 0, 1) . '.' : '')
+                    . ($party?->secondName ? mb_substr($party->secondName, 0, 1) . '.' : '');
                 $officioSpeciality = $employee->specialities->firstWhere('specialityOfficio', true)?->speciality;
-                $specialitySuffix = $officioSpeciality
-                    ? ' - ' . ($this->dictionaryLabels['SPECIALITY_TYPE'][$officioSpeciality] ?? $officioSpeciality)
-                    : '';
+                $speciality = $this->dictionaryLabels['SPECIALITY_TYPE'][$officioSpeciality] ?? $officioSpeciality;
+                $position = $employee->positionLabel();
+                $division = $employee->division?->name;
 
                 return [
                     'uuid' => $employee->uuid,
-                    'label' => $employee->fullName . $specialitySuffix,
+                    'label' => implode(' - ', array_unique(array_filter([$employee->fullName, $speciality, $position, $division]))),
+                    'title' => trim($party?->lastName . ' ' . $initials) ?: $employee->fullName,
+                    'details' => implode("\n", array_filter([$position, $division])),
                 ];
             })
             ->toArray();

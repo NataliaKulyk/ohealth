@@ -73,6 +73,18 @@ class EmployeeRoleCreateTest extends TestCase
      */
     private User $owner;
 
+    public function test_dropdowns_keep_the_selected_names_separate_from_the_option_details(): void
+    {
+        $page = Livewire::actingAs($this->owner)->test(EmployeeRoleCreate::class);
+        $employee = collect($page->get('employees'))->firstWhere('uuid', $this->employee->uuid);
+        $service = collect($page->get('healthcareServices'))->firstWhere('uuid', $this->healthcareService->uuid);
+
+        $this->assertSame($this->employee->fullName, $employee['title']);
+        $this->assertSame('Лікар - Сімейний лікар', $employee['details']);
+        $this->assertSame('Сімейний лікар', $service['title']);
+        $this->assertSame("Амбулаторні умови\n" . $this->division->name, $service['details']);
+    }
+
     /**
      * The chosen employee and service are sent to eHealth, and the role eHealth returns is stored as active for them.
      *

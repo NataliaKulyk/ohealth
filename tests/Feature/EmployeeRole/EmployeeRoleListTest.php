@@ -63,6 +63,27 @@ class EmployeeRoleListTest extends TestCase
      */
     private User $owner;
 
+    public function test_filter_options_show_employee_and_service_details_and_keep_full_search_labels(): void
+    {
+        $this->employee->party->update([
+            'last_name' => 'Шевченко',
+            'first_name' => 'Тарас',
+            'second_name' => 'Григорович',
+        ]);
+        $this->employee->division->update(['name' => 'Амбулаторія №1']);
+
+        $page = $this->listPage();
+        $employee = collect($page->get('employees'))->firstWhere('uuid', $this->employee->uuid);
+        $service = collect($page->get('healthcareServices'))->firstWhere('uuid', $this->healthcareService->uuid);
+
+        $this->assertSame('Шевченко Т.Г.', $employee['title']);
+        $this->assertSame("Лікар\nАмбулаторія №1", $employee['details']);
+        $this->assertStringContainsString('Шевченко Тарас Григорович', $employee['label']);
+        $this->assertSame('Сімейний лікар', $service['title']);
+        $this->assertSame("Амбулаторні умови\nАмбулаторія №1", $service['details']);
+        $this->assertSame('Сімейний лікар - Амбулаторія №1 - Амбулаторні умови', $service['label']);
+    }
+
     /**
      * Each filter goes to eHealth as its parameter, the employee and the service by their uuids.
      *
