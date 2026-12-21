@@ -49,14 +49,20 @@ abstract class EmployeeRoleComponent extends Component
     {
         return Repository::healthcareService()
             ->forEmployeeRoles(legalEntity(), onlyActive: $this->onlyActiveHealthcareServices)
-            ->map(fn(HealthcareService $healthcareService): array => [
-                'uuid' => $healthcareService->uuid,
-                'label' => $this->dictionaryLabels['SPECIALITY_TYPE'][$healthcareService->specialityType]
-                    . ' - ' . $healthcareService->division->name
-                    . ($healthcareService->providingCondition
-                        ? ' - ' . $this->dictionaryLabels['PROVIDING_CONDITION'][$healthcareService->providingCondition]
-                        : ''),
-            ])
+            ->map(function (HealthcareService $healthcareService): array {
+                $speciality = $this->dictionaryLabels['SPECIALITY_TYPE'][$healthcareService->specialityType]
+                    ?? $healthcareService->specialityType;
+                $condition = $this->dictionaryLabels['PROVIDING_CONDITION'][$healthcareService->providingCondition]
+                    ?? $healthcareService->providingCondition;
+                $division = $healthcareService->division?->name;
+
+                return [
+                    'uuid' => $healthcareService->uuid,
+                    'label' => implode(' - ', array_filter([$speciality, $division, $condition])),
+                    'title' => $speciality,
+                    'details' => implode("\n", array_filter([$condition, $division])),
+                ];
+            })
             ->toArray();
     }
 }

@@ -41,13 +41,21 @@ class EmployeeRoleCreate extends EmployeeRoleComponent
     public function employees(): array
     {
         return Employee::activeSpecialists(legalEntity()->id)
+            ->addSelect('employee_type')
             ->with('specialities:specialityable_id,specialityable_type,speciality,speciality_officio')
             ->get()
-            ->map(fn(Employee $employee): array => [
-                'uuid' => $employee->uuid,
-                'label' => $employee->fullName . ' - '
-                    . $this->dictionaryLabels['SPECIALITY_TYPE'][$employee->specialities->firstWhere('specialityOfficio', true)->speciality],
-            ])
+            ->map(function (Employee $employee): array {
+                $code = $employee->specialities->firstWhere('specialityOfficio', true)?->speciality;
+                $speciality = $this->dictionaryLabels['SPECIALITY_TYPE'][$code] ?? $code;
+                $details = implode(' - ', array_unique(array_filter([$employee->positionLabel(), $speciality])));
+
+                return [
+                    'uuid' => $employee->uuid,
+                    'label' => $employee->fullName . ' - ' . $details,
+                    'title' => $employee->fullName,
+                    'details' => $details,
+                ];
+            })
             ->toArray();
     }
 

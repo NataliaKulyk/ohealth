@@ -170,6 +170,8 @@
     'alpineModel' => null,
     'bindValue' => '',
     'bindParam' => '',
+    'searchParam' => null,
+    'showDetails' => false,
     'label' => '',
     'limit' => 50,
     'isRequired' => false,
@@ -201,6 +203,7 @@
          modelKey: '{{ $modelKey }}',
          value: '{{ $bindValue }}',
          param: '{{ $bindParam }}',
+         searchParam: @js($searchParam ?? $bindParam),
          limit: {{ (int) $limit }},
          allowCustom: @js((bool) $allowCustom),
          usesAlpineModel: @js((bool) $alpineModel),
@@ -314,8 +317,13 @@
             @endif
 
             <template x-for="option in displayedOptions" :key="option.index">
-                <li @mousedown.prevent="select(option.label, option.index)"
-                    x-text="option.label"
+                <li
+                    @mousedown.prevent="select(option.label, option.index)"
+                    @if ($showDetails)
+                        :title="activeOptions[option.index].label"
+                    @else
+                        x-text="option.label"
+                    @endif
                     :id="$id('option', option.index)"
                     @if ($selectOnly)
                         role="option"
@@ -325,7 +333,15 @@
                         tabindex="0"
                     @endif
                     class="cursor-pointer px-4 py-2 hover:bg-gray-100 dark:hover:text-gray-200 dark:hover:bg-blue-800"
-                ></li>
+                >
+                    @if ($showDetails)
+                        <span class="block font-semibold" x-text="activeOptions[option.index].title"></span>
+                        <span
+                            class="block text-xs whitespace-pre-line opacity-75"
+                            x-text="activeOptions[option.index].details"
+                        ></span>
+                    @endif
+                </li>
             </template>
 
             @if ($searchAction)
@@ -364,7 +380,7 @@
 
 @assets
     <script>
-        function combobox({ options, entangled, model, modelKey, value, param, limit, allowCustom = false, usesAlpineModel = false, selectOnly = false, caseInsensitive = false, showUnlistedValue = false, fetchOptions = null }) {
+        function combobox({ options, entangled, model, modelKey, value, param, searchParam = param, limit, allowCustom = false, usesAlpineModel = false, selectOnly = false, caseInsensitive = false, showUnlistedValue = false, fetchOptions = null }) {
             const usesModel = model !== null && model !== undefined;
 
             return {
@@ -569,7 +585,7 @@
                                 : this.search.toLowerCase();
 
                             return (
-                                String(option[this.param] ?? '')
+                                String(option[searchParam] ?? '')
                                     .toLowerCase()
                                     .includes(search) ||
                                 (this.allowCustom &&

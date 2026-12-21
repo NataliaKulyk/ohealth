@@ -6,7 +6,9 @@
 {{-- One deactivation dialog serves every row: a row opens it with its role id and label --}}
 <div x-data="{ employeeRoleId: 0, employeeRoleLabel: '', pendingEmployeeRoleUuid: '' }">
     <x-header-navigation class="items-start">
-        <x-slot name="title">{{ __('employee-roles.label') }}</x-slot>
+        <x-slot name="title">
+            {{ __('employee-roles.label') }}
+        </x-slot>
 
         <div class="ml-0 flex flex-col gap-2 self-start pl-4 sm:flex-row sm:flex-wrap sm:pl-0">
             @can('create', EmployeeRole::class)
@@ -33,7 +35,8 @@
                             bind="filterEmployeeId"
                             bindValue="uuid"
                             bindParam="label"
-                            :label="__('employee-roles.search_by_employee')"
+                            :label="__('forms.employee')"
+                            show-details
                             :is-clearable="true"
                         />
 
@@ -42,7 +45,8 @@
                             bind="filterHealthcareServiceId"
                             bindValue="uuid"
                             bindParam="label"
-                            :label="__('employee-roles.healthcareServiceId')"
+                            :label="__('forms.service')"
+                            show-details
                             :is-clearable="true"
                         />
 
@@ -50,6 +54,7 @@
                             :options="Status::options()"
                             bind="filterStatus"
                             :label="__('forms.status.label')"
+                            :placeholder="__('employee-roles.all')"
                             :is-clearable="true"
                         />
                     </div>
@@ -113,27 +118,41 @@
                         @endphp
 
                         <tr wire:key="{{ $employeeRole->uuid }}">
-                            <td class="index-table-td-primary">{{ $employee?->fullName ?? '-' }}</td>
-                            <td>{{ $specialityLabel }}</td>
-                            <td>{{ $healthcareService?->division?->name ?? '-' }}</td>
+                            <td class="index-table-td-primary">
+                                {{ $employee?->fullName ?? '-' }}
+                            </td>
+                            <td>
+                                {{ $specialityLabel }}
+                            </td>
+                            <td>
+                                {{ $healthcareService?->division?->name ?? '-' }}
+                            </td>
                             <td>
                                 {{ dictionary()->basics()->descriptionAt('PROVIDING_CONDITION', $healthcareService?->providingCondition, $healthcareService?->ehealthInsertedAt) ?? '-' }}
                             </td>
-                            <td>{{ $startDate }}</td>
-                            <td>{{ $endDate ?: '-' }}</td>
                             <td>
-                                <span class="{{ $status->color() }}"> {{ $status->label() }} </span>
+                                {{ $startDate }}
+                            </td>
+                            <td>
+                                {{ $endDate ?: '-' }}
+                            </td>
+                            <td>
+                                <span class="{{ $status->color() }}">
+                                    {{ $status->label() }}
+                                </span>
                             </td>
                             <td class="index-table-td-actions">
                                 <div class="relative flex justify-center">
                                     <div
                                         x-data="{
                                             open: false,
+
                                             toggle() {
                                                 this.open
                                                     ? this.close()
                                                     : (this.$refs.button.focus(), (this.open = true));
                                             },
+
                                             close(focusAfter) {
                                                 if (! this.open) return;
                                                 this.open = false;
